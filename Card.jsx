@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Play, Plus, ThumbsUp, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const Card = ({ movie }) => {
+// Bolt Optimization:
+// 1. Memoize Card component to prevent unnecessary re-renders when parent components/rows update.
+// 2. Add loading="lazy" and decoding="async" to defer offscreen thumbnail loading and avoid blocking main thread.
+const Card = memo(({ movie }) => {
   return (
     <motion.div 
       whileHover={{ scale: 1.05 }}
@@ -10,7 +13,9 @@ const Card = ({ movie }) => {
     >
       <img 
         src={movie.thumbnail || 'https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2059&auto=format&fit=crop'} 
-        alt="Thumbnail"
+        alt={movie.title || "Thumbnail"}
+        loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
       />
       
@@ -33,5 +38,7 @@ const Card = ({ movie }) => {
     </motion.div>
   );
 };
+
+Card.displayName = 'Card';
 
 export default Card;
